@@ -46,9 +46,23 @@ cat["value_share_%"] = cat.value / cat.value.sum() * 100
 cat["listing_share_%"] = cat.listings / cat.listings.sum() * 100
 cat["reviews_per_listing"] = cat.reviews / cat.listings
 a, b = st.columns(2)
-a.plotly_chart(px.bar(cat.melt("category", ["value_share_%", "listing_share_%"]), y="category", x="value",
-                      color="variable", barmode="group", orientation="h",
-                      title="Demand value share vs listing share"), use_container_width=True)
+a.plotly_chart(
+    px.bar(
+        cat.melt(
+            id_vars="category",
+            value_vars=["value_share_%", "listing_share_%"],
+            var_name="share_type",
+            value_name="share_percent"
+        ),
+        y="category",
+        x="share_percent",
+        color="share_type",
+        barmode="group",
+        orientation="h",
+        title="Demand value share vs listing share"
+    ),
+    use_container_width=True
+)
 b.plotly_chart(px.bar(cat.sort_values("reviews_per_listing"), y="category", x="reviews_per_listing",
                       orientation="h", title="Avg reviews per listing"), use_container_width=True)
 
