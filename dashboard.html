@@ -1,0 +1,188 @@
+<title>Amazon Bangladesh listings dashboard</title>
+<meta name="claude:search" content="Interactive sales dashboard for about 89,000 Amazon product listings shipped to Bangladesh, 2019 to 2022. Filter by category and year to see demand by category, price band, month and year. Also called an e-commerce analytics dashboard or product demand report.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{
+  /* Layout: one column of findings, filter bar, KPI strip, 2-col chart grid */
+  --bg:#f5f6f8; --surface:#ffffff; --fg:#14181f; --muted:#5b6472; --line:#e2e5ea;
+  --blue:#2a6fdb; --orange:#d9701f; --soft:#e8f0fc; --grid:#e9ecf0;
+  --font:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --head:'Space Grotesk','Inter',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f131a; --surface:#171c25; --fg:#e8ebf0; --muted:#9aa3b2; --line:#272e3a;
+  --blue:#5b9bff; --orange:#f0924a; --soft:#1c2840; --grid:#242b37; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f131a; --surface:#171c25; --fg:#e8ebf0; --muted:#9aa3b2; --line:#272e3a;
+  --blue:#5b9bff; --orange:#f0924a; --soft:#1c2840; --grid:#242b37; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.5;
+  padding-block:24px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--head);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.7rem;line-height:1.2}
+h2{font-size:1.1rem}
+.sub{color:var(--muted);margin:6px 0 0;max-width:70ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);padding:12px 14px;border-radius:8px}
+.bar label{display:flex;flex-direction:column;gap:4px;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);min-width:0}
+select{font:inherit;font-size:.95rem;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:160px}
+select:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
+.bar .note{margin-left:auto;font-size:.8rem;color:var(--muted);max-width:44ch}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kpi span{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.kpi b{font-family:var(--head);font-size:1.6rem;font-variant-numeric:tabular-nums}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;min-width:0}
+.card h2{margin-bottom:4px}
+.q{font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--blue);font-weight:600}
+.card ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:12px}
+.chart h3{font-size:.95rem}
+.chart p{margin:2px 0 10px;font-size:.8rem;color:var(--muted)}
+.box{position:relative;height:290px}
+.foot{font-size:.8rem;color:var(--muted);max-width:90ch}
+.foot a{color:var(--blue)}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+
+<div class="wrap">
+  <header>
+    <h1>Amazon listings shipped to Bangladesh, 2019 to 2022</h1>
+    <p class="sub">88,914 cleaned product listings across 8 categories. Which categories to stock first, which price bands carry the value, and when listings peak.</p>
+  </header>
+
+  <section class="bar" aria-label="Filters">
+    <label for="fy">Year<select id="fy"></select></label>
+    <label for="fc">Category<select id="fc"></select></label>
+    <div class="note">Year applies to every chart. Category applies to the price band, month and year charts; the category charts always compare all eight.</div>
+  </section>
+
+  <section class="kpis" id="kpis"></section>
+
+  <section class="find">
+    <div class="card">
+      <div class="q">Business question 1</div>
+      <h2>Which categories should get inventory and marketing priority?</h2>
+      <ul>
+        <li><b>Men Shoes</b> and <b>Camera</b> lead on demand value (price x reviews): 28.7% and 24.7% of the total.</li>
+        <li><b>Mobile &amp; Accessories</b> is under-supplied: 7.8% of listings but the highest reviews per listing (1,420) and 16.8% of all reviews.</li>
+        <li><b>Laptops</b> are 1.2% of listings and 9.1% of demand value. High price, few listings.</li>
+        <li><b>Car Accessories</b> has the weakest engagement (281 reviews per listing). Lowest priority.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="q">Business question 2</div>
+      <h2>Which price bands and months matter most?</h2>
+      <ul>
+        <li>Under $25 gets the most engagement per listing (1,045 reviews), nearly double any band above $50.</li>
+        <li>$500+ and $100-250 together hold 46% of demand value from 17% of listings.</li>
+        <li>Q4 has 36.8% of listings against an even 25%. September, November and December run about twice a normal month.</li>
+        <li>January and February are the slowest months. Listings grew 50% from 2019 to 2022.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="card chart"><h3>Demand value share vs listing share</h3><p>Categories above their listing share earn more than their supply suggests.</p><div class="box"><canvas id="c1" role="img" aria-label="Grouped bars: share of demand value and share of listings by category"></canvas></div></div>
+    <div class="card chart"><h3>Average reviews per listing by category</h3><p>Engagement for each product listed.</p><div class="box"><canvas id="c2" role="img" aria-label="Bar chart of average reviews per listing by category"></canvas></div></div>
+    <div class="card chart"><h3>Demand value share by price band</h3><p>Price x reviews, as % of the filtered total.</p><div class="box"><canvas id="c3" role="img" aria-label="Bar chart of demand value share by price band"></canvas></div></div>
+    <div class="card chart"><h3>Average reviews per listing by price band</h3><p>Cheaper products collect more reviews each.</p><div class="box"><canvas id="c4" role="img" aria-label="Bar chart of reviews per listing by price band"></canvas></div></div>
+    <div class="card chart"><h3>Listings by month</h3><p>September, November and December spike.</p><div class="box"><canvas id="c5" role="img" aria-label="Bar chart of listings by month"></canvas></div></div>
+    <div class="card chart"><h3>Listings per year</h3><p>Catalogue size by order year.</p><div class="box"><canvas id="c6" role="img" aria-label="Line chart of listings per year"></canvas></div></div>
+  </section>
+
+  <p class="foot">Method: duplicates (135) and zero-price rows (33) removed from 89,082 raw rows. Review counts are cumulative per product, so "demand value" (price x reviews) is a popularity proxy, not revenue. The order date is the date each listing was captured. Code and data: see the GitHub repository linked in the project README.</p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script>
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmt=n=>n.toLocaleString('en-US',{maximumFractionDigits:0});
+const compact=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':String(Math.round(n));
+let D,charts={};
+
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+function base(extra={}){
+  Chart.defaults.font.family=css('--font');Chart.defaults.color=css('--muted');
+  return Object.assign({responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:false},tooltip:{callbacks:{}}},
+    scales:{x:{grid:{color:css('--grid')},border:{display:false},ticks:{color:css('--muted')}},
+            y:{grid:{color:css('--grid')},border:{display:false},ticks:{color:css('--muted')}}}},extra);
+}
+function agg(rows,key){
+  const m=new Map();
+  for(const r of rows){const k=r[key];const a=m.get(k)||{n:0,reviews:0,value:0,price:0};
+    a.n+=r.n;a.reviews+=r.reviews;a.value+=r.value;a.price+=r.price_sum;m.set(k,a);}
+  return m;
+}
+function draw(id,type,data,opts){
+  if(charts[id])charts[id].destroy();
+  charts[id]=new Chart(document.getElementById(id),{type,data,options:opts});
+}
+
+function render(){
+  const fy=document.getElementById('fy').value, fc=document.getElementById('fc').value;
+  const byYear=D.cube.filter(r=>fy==='All'||r.year==fy);
+  const sub=byYear.filter(r=>fc==='All'||r.category===fc);
+  const blue=css('--blue'),orange=css('--orange');
+
+  // KPIs
+  const t=sub.reduce((a,r)=>(a.n+=r.n,a.rev+=r.reviews,a.val+=r.value,a.p+=r.price_sum,a),{n:0,rev:0,val:0,p:0});
+  document.getElementById('kpis').innerHTML=[
+    ['Listings',fmt(t.n)],['Total reviews',compact(t.rev)],
+    ['Average price','$'+(t.n?(t.p/t.n).toFixed(0):0)],['Reviews per listing',t.n?fmt(t.rev/t.n):'0']
+  ].map(([l,v])=>`<div class="kpi"><span>${l}</span><b>${v}</b></div>`).join('');
+
+  // categories (all categories, year-filtered)
+  const cats=agg(byYear,'category');
+  const totN=[...cats.values()].reduce((s,a)=>s+a.n,0), totV=[...cats.values()].reduce((s,a)=>s+a.value,0);
+  const ordered=[...cats.entries()].sort((a,b)=>b[1].value-a[1].value);
+  const names=ordered.map(e=>e[0]);
+  const pct=(x,tot)=>tot?x/tot*100:0;
+  const pctOpts=base({indexAxis:'y',plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:12,color:css('--fg')}},
+    tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.x.toFixed(1)}%`}}}});
+  pctOpts.scales.x.ticks.callback=v=>v+'%';pctOpts.scales.y.grid={display:false};
+  draw('c1','bar',{labels:names,datasets:[
+    {label:'Share of demand value',data:ordered.map(e=>pct(e[1].value,totV)),backgroundColor:blue,borderRadius:3},
+    {label:'Share of listings',data:ordered.map(e=>pct(e[1].n,totN)),backgroundColor:orange,borderRadius:3}]},pctOpts);
+
+  const rpl=[...cats.entries()].map(([k,a])=>[k,a.reviews/a.n]).sort((a,b)=>b[1]-a[1]);
+  const o2=base({indexAxis:'y',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.x)+' reviews per listing'}}}});
+  o2.scales.y.grid={display:false};
+  draw('c2','bar',{labels:rpl.map(e=>e[0]),datasets:[{data:rpl.map(e=>e[1]),
+    backgroundColor:rpl.map(e=>fc!=='All'&&e[0]===fc?orange:blue),borderRadius:3}]},o2);
+
+  // price bands
+  const bands=agg(sub,'price_band'), bv=D.labels.map(l=>bands.get(l)||{n:0,reviews:0,value:0});
+  const bTot=bv.reduce((s,a)=>s+a.value,0);
+  const o3=base({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.parsed.y.toFixed(1)+'% of demand value'}}}});
+  o3.scales.y.ticks.callback=v=>v+'%';o3.scales.x.grid={display:false};
+  draw('c3','bar',{labels:D.labels,datasets:[{data:bv.map(a=>pct(a.value,bTot)),backgroundColor:blue,borderRadius:3}]},o3);
+  const o4=base({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)+' reviews per listing'}}}});
+  o4.scales.x.grid={display:false};
+  draw('c4','bar',{labels:D.labels,datasets:[{data:bv.map(a=>a.n?a.reviews/a.n:0),backgroundColor:orange,borderRadius:3}]},o4);
+
+  // months + years
+  const mo=agg(sub,'month');
+  const o5=base({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)+' listings'}}}});o5.scales.x.grid={display:false};
+  draw('c5','bar',{labels:MONTHS,datasets:[{data:MONTHS.map((_,i)=>(mo.get(i+1)||{n:0}).n),backgroundColor:blue,borderRadius:3}]},o5);
+  const yr=agg(D.cube.filter(r=>fc==='All'||r.category===fc),'year'), ys=[2019,2020,2021,2022];
+  const o6=base({plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(c.parsed.y)+' listings'}}}});
+  o6.scales.y.beginAtZero=true;
+  draw('c6','line',{labels:ys,datasets:[{data:ys.map(y=>(yr.get(y)||{n:0}).n),borderColor:blue,backgroundColor:blue,
+    borderWidth:2.5,pointRadius:5,pointBackgroundColor:blue,tension:0}]},o6);
+}
+
+fetch('dashboard_data.json').then(r=>r.json()).then(d=>{
+  D=d;
+  const fy=document.getElementById('fy'), fc=document.getElementById('fc');
+  fy.innerHTML=['All',2019,2020,2021,2022].map(y=>`<option>${y}</option>`).join('');
+  const cs=[...new Set(D.cube.map(r=>r.category))].sort();
+  fc.innerHTML=['All',...cs].map(c=>`<option>${c}</option>`).join('');
+  fy.onchange=fc.onchange=render;
+  render();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change',render);
+  new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+});
+</script>
