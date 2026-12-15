@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amazon Product Sales Analysis | Interactive Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#17243a;--muted:#68778d;--line:#e7edf5;--blue:#315efb;--teal:#12a89d;--purple:#8764e8;--orange:#f29b38}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#14213d,#243e78);color:white;padding:42px max(22px,calc((100% - 1200px)/2))}
+header .eyebrow{color:#a9c2ff;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.15;margin:10px 0}
+header p{color:#d8e2f7;max-width:760px;margin:0}
+main{max-width:1200px;margin:26px auto;padding:0 20px 50px}
+.toolbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:18px}
+select{background:white;border:1px solid var(--line);border-radius:9px;padding:10px 13px;color:var(--ink);font-size:14px}
+.small{color:var(--muted);font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 5px 18px rgba(31,52,87,.045)}
+.kpi-label{font-size:13px;color:var(--muted)}.kpi-value{font-size:29px;font-weight:750;letter-spacing:-.7px;margin:5px 0}.kpi-note{font-size:12px;color:var(--muted)}
+.section-title{margin:28px 0 13px;font-size:20px}.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.chart-card{min-height:350px}.chart-card h3{font-size:15px;margin:0 0 3px}.chart-card p{font-size:12px;color:var(--muted);margin:0 0 16px}.chart-wrap{height:265px;position:relative}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.insight h3{font-size:15px;margin:0 0 8px}.insight p{margin:0;color:var(--muted);font-size:13px}
+.table-wrap{overflow:auto}.table{width:100%;border-collapse:collapse;font-size:13px}.table th,.table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.table th:first-child,.table td:first-child{text-align:left}.table th{color:var(--muted);font-weight:650;background:#fafbfd}
+.note{background:#fff8e9;border:1px solid #f6e5bf;border-radius:12px;padding:15px 17px;color:#76531b;font-size:13px;margin-top:18px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+.error{background:#fff0f0;color:#9d2424;padding:16px;border-radius:10px}
+@media(max-width:850px){.kpis{grid-template-columns:repeat(2,1fr)}.insights{grid-template-columns:1fr}.charts{grid-template-columns:1fr}}
+@media(max-width:480px){.kpis{grid-template-columns:1fr 1fr}.kpi-value{font-size:23px}.card{padding:15px}}
+</style></head>
+<body>
+<header><div class="eyebrow">E-commerce data analysis · 2019–2022</div><h1>Amazon Product Sales Analysis</h1><p>An interactive overview of product listings, customer review activity, price segments and category-level patterns.</p></header>
+<main>
+<div class="toolbar"><div><strong>Dashboard overview</strong><div class="small">Use the category filter to explore individual product categories.</div></div><select id="categoryFilter"><option value="All">All categories</option></select></div>
+<div id="status" class="small">Loading dashboard data…</div>
+<section class="kpis">
+<div class="card"><div class="kpi-label">Clean product listings</div><div class="kpi-value" id="kListings">—</div><div class="kpi-note">After data cleaning</div></div>
+<div class="card"><div class="kpi-label">Product categories</div><div class="kpi-value" id="kCategories">—</div><div class="kpi-note">Distinct categories in dataset</div></div>
+<div class="card"><div class="kpi-label">Total customer reviews</div><div class="kpi-value" id="kReviews">—</div><div class="kpi-note">Review counts recorded in listings</div></div>
+<div class="card"><div class="kpi-label">Date coverage</div><div class="kpi-value" id="kYears">—</div><div class="kpi-note">Years represented in the dataset</div></div>
+</section>
+<h2 class="section-title">Category and pricing analysis</h2>
+<section class="charts">
+<div class="card chart-card"><h3>Product listings by category</h3><p>Number of listings in each category.</p><div class="chart-wrap"><canvas id="categoryChart"></canvas></div></div>
+<div class="card chart-card"><h3>Demand-value proxy by category</h3><p>Sum of price × reviews; this is not actual revenue.</p><div class="chart-wrap"><canvas id="valueChart"></canvas></div></div>
+<div class="card chart-card"><h3>Listings by price band</h3><p>Distribution of products across the dataset's price segments.</p><div class="chart-wrap"><canvas id="priceChart"></canvas></div></div>
+<div class="card chart-card"><h3>Reviews by price band</h3><p>Total recorded reviews grouped by price segment.</p><div class="chart-wrap"><canvas id="reviewBandChart"></canvas></div></div>
+</section>
+<h2 class="section-title">Time-based patterns</h2>
+<section class="charts">
+<div class="card chart-card"><h3>Monthly listing pattern</h3><p>Listings grouped by calendar month across all years.</p><div class="chart-wrap"><canvas id="monthChart"></canvas></div></div>
+<div class="card chart-card"><h3>Yearly listing trend</h3><p>Number of listings by year.</p><div class="chart-wrap"><canvas id="yearChart"></canvas></div></div>
+</section>
+<h2 class="section-title">Category performance summary</h2>
+<div class="card table-wrap"><table class="table"><thead><tr><th>Category</th><th>Listings</th><th>Reviews</th><th>Demand-value proxy</th><th>Average price*</th></tr></thead><tbody id="categoryTable"></tbody></table><div class="small" style="padding:12px 14px">*Average price is calculated from the aggregated price sums divided by listing counts.</div></div>
+<div class="note"><strong>Data interpretation:</strong> The source analysis calculates demand_value as product price multiplied by its review count. Since review counts are cumulative and are not transaction records, this measure should be interpreted only as a proxy for relative demand/value—not as sales, revenue, profit or units sold.</div>
+</main><footer>Amazon Product Sales Analysis · Interactive dashboard generated from dashboard_data.json</footer>
+<script>
+let raw, charts={};
+const fmt=n=>Number(n||0).toLocaleString('en-US');
+const short=n=>{n=Number(n||0);if(n>=1e9)return (n/1e9).toFixed(2)+'B';if(n>=1e6)return (n/1e6).toFixed(2)+'M';if(n>=1e3)return (n/1e3).toFixed(1)+'K';return fmt(n)};
+function aggregate(rows,key){const m={};rows.forEach(r=>{const k=key(r);if(!m[k])m[k]={n:0,reviews:0,value:0,price_sum:0};m[k].n+=r.n;m[k].reviews+=r.reviews;m[k].value+=r.value;m[k].price_sum+=r.price_sum});return m}
+function draw(id,type,labels,values,label){if(charts[id])charts[id].destroy();charts[id]=new Chart(document.getElementById(id),{type,data:{labels,datasets:[{label,data:values,backgroundColor:type==='line'?'rgba(49,94,251,.12)':['#315efb','#12a89d','#8764e8','#f29b38','#45a2d8','#e36b8b','#6eaa76','#9b8bca'],borderColor:type==='line'?'#315efb':'#315efb',borderWidth:type==='line'?2:0,borderRadius:type==='bar'?5:0,fill:type==='line',tension:.3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{callback:v=>short(v)},grid:{color:'#edf1f6'}},x:{grid:{display:false}}}}})}
+function render(){
+ const selected=document.getElementById('categoryFilter').value;
+ const rows=raw.cube.filter(r=>selected==='All'||r.category===selected);
+ const cats=aggregate(rows,r=>r.category), bands=aggregate(rows,r=>r.price_band), months=aggregate(rows,r=>r.month), years=aggregate(rows,r=>r.year);
+ const categoryNames=Object.keys(cats).sort((a,b)=>cats[b].n-cats[a].n);
+ const total=rows.reduce((s,r)=>s+r.n,0), reviews=rows.reduce((s,r)=>s+r.reviews,0);
+ document.getElementById('kListings').textContent=fmt(total);
+ document.getElementById('kCategories').textContent=selected==='All'?new Set(raw.cube.map(r=>r.category)).size:1;
+ document.getElementById('kReviews').textContent=short(reviews);
+ document.getElementById('kYears').textContent=Math.min(...rows.map(r=>r.year))+'–'+Math.max(...rows.map(r=>r.year));
+ draw('categoryChart','bar',categoryNames,categoryNames.map(k=>cats[k].n),'Listings');
+ draw('valueChart','bar',categoryNames,categoryNames.map(k=>cats[k].value),'Demand-value proxy');
+ const order=raw.labels;draw('priceChart','bar',order,order.map(k=>bands[k]?.n||0),'Listings');
+ draw('reviewBandChart','bar',order,order.map(k=>bands[k]?.reviews||0),'Reviews');
+ const monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ draw('monthChart','bar',monthNames,monthNames.map((_,i)=>months[i+1]?.n||0),'Listings');
+ const ys=Object.keys(years).sort();draw('yearChart','line',ys,ys.map(k=>years[k].n),'Listings');
+ document.getElementById('categoryTable').innerHTML=categoryNames.map(k=>{const c=cats[k];return `<tr><td>${k}</td><td>${fmt(c.n)}</td><td>${fmt(c.reviews)}</td><td>${short(c.value)}</td><td>${c.n?('$'+(c.price_sum/c.n).toFixed(2)):'—'}</td></tr>`}).join('');
+}
+async function init(){try{const res=await fetch('./dashboard_data.json');if(!res.ok)throw new Error('Could not load dashboard_data.json. Make sure it is in the same folder as index.html.');raw=await res.json();const categories=[...new Set(raw.cube.map(r=>r.category))].sort();const sel=document.getElementById('categoryFilter');categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;sel.appendChild(o)});sel.addEventListener('change',render);document.getElementById('status').textContent=`Data loaded successfully · ${fmt(raw.meta.rows_clean)} clean rows · ${fmt(raw.meta.dupes)} duplicates removed · ${fmt(raw.meta.zero_price)} zero-price rows removed`;render()}catch(e){document.getElementById('status').innerHTML='<div class="error">'+e.message+'</div>'}}
+init();
+</script></body></html>
