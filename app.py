@@ -11,8 +11,7 @@ st.set_page_config(page_title="Amazon Bangladesh Listings", layout="wide")
 
 
 @st.cache_data
-def load():
-    df = pd.read_excel("data/Amazon_Combined_Data.xlsx")
+def load():df = pd.read_excel("Amazon_Combined_Data.xlsx")
     df.columns = ["category", "description", "price", "reviews", "shipment", "date"]
     df["category"] = df["category"].str.strip()
     df = df.drop_duplicates()
